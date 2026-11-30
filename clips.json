@@ -1,0 +1,29 @@
+{
+  "generated": "2026-11-30T12:29:35.469Z",
+  "players": [
+    {
+      "id": "dean",
+      "name": "Dean",
+      "title": "",
+      "file": "clips/dean.mp3?v=1699ca9e",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "jack",
+      "name": "Jack",
+      "title": "",
+      "file": "clips/jack.mp3?v=62738e33",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "mark",
+      "name": "Mark",
+      "title": "",
+      "file": "clips/mark.mp3?v=64539f09",
+      "start": 0,
+      "duration": 30
+    }
+  ]
+}

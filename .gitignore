@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+# Full-length originals never go in the repo; only the trimmed clips/ do.
+originals/
