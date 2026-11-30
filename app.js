@@ -9,7 +9,7 @@
   let st = { lineups: {}, current: 'Game 1', next: 0 };
   const buffers = new Map();
   let ctx = null, cur = null, playingId = null, wake = null;
-  let offlineOK = false;
+  let offlineOK = false, loadDone = false, slow = false;
 
   // ---------- state ----------
   function loadState() {
@@ -136,10 +136,20 @@
   // ---------- render ----------
   function renderStatus() {
     const total = players.length, ready = buffers.size, all = total > 0 && ready === total;
-    const chip = $('#status');
+    const chip = $('#status'), btn = $('#startBtn');
     chip.textContent = !total ? 'No players' : !all ? ready + '/' + total + ' loading' : offlineOK ? 'All ' + total + ' ready' : total + ' ready · not saved offline yet';
     chip.classList.toggle('ok', all && offlineOK);
-    $('#startMsg').textContent = all ? 'All ' + total + ' walk-ups ready' + (offlineOK ? ' · works offline' : '') : 'Loading ' + ready + '/' + total + '…';
+    // Start is locked until every clip is loaded, unless loading failed or is taking too long.
+    if (all) {
+      btn.disabled = false; btn.textContent = 'Tap to start';
+      $('#startMsg').textContent = 'All ' + total + ' walk-ups ready' + (offlineOK ? ' · works offline' : '');
+    } else if (total && (loadDone || slow)) {
+      btn.disabled = false; btn.textContent = 'Start anyway';
+      $('#startMsg').textContent = loadDone ? (total - ready) + ' of ' + total + ' did not load. Those pads will not play.' : 'Still loading ' + ready + '/' + total + '…';
+    } else {
+      btn.disabled = true; btn.textContent = total ? 'Loading ' + ready + '/' + total + '…' : 'Loading…';
+      $('#startMsg').textContent = 'Getting the walk-ups ready…';
+    }
   }
 
   function renderGame() {
@@ -278,6 +288,7 @@
     loadState();
     wire();
     initAudio();
+    setTimeout(() => { slow = true; renderStatus(); }, 12000);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     try {
       const r = await fetch('clips.json');
@@ -290,6 +301,8 @@
     sanitize();
     renderStatus(); renderGame(); renderOrder();
     await loadAll();
+    loadDone = true;
+    renderStatus();
     cacheForOffline();
   }
 

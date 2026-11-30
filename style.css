@@ -95,6 +95,7 @@ main{flex:1;min-height:0;position:relative}
 .hero{height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
 .start .hint{color:var(--muted);font-size:16px;max-width:300px;margin:0}
 .start p{margin:0;color:var(--muted)}
+.big:disabled{opacity:.45;cursor:default}
 .big{height:88px;width:100%;max-width:340px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 36px/1 var(--head);letter-spacing:.06em}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font:600 16px/1.2 var(--body);opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:20}
 .toast.show{opacity:1}
