@@ -2,7 +2,9 @@
 // App files: stale-while-revalidate (instant launch; the Refresh button forces the newest).
 // Clips: cache-first (each clip URL carries a content hash, so changed clips re-download).
 // When a new clips.json arrives, its clips are downloaded straight away so the next offline launch has them.
-const SHELL = 'shell-v1';
+// Bump VERSION on every release: a new version installs a fresh, matching set of app files all at once.
+const VERSION = '2026-12-01-b';
+const SHELL = 'shell-' + VERSION;
 const CLIPS = 'clips-v1';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'clips.json',
   'assets/logo.png', 'assets/logo-sm.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

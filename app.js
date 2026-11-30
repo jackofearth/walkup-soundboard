@@ -1,7 +1,8 @@
 'use strict';
 (() => {
   const KEY = 'walkup.v1';
-  const SHELL_CACHE = 'shell-v1', CLIPS_CACHE = 'clips-v1';
+  const CLIPS_CACHE = 'clips-v1';
+  const shellCacheName = async () => (await caches.keys()).find((k) => k.startsWith('shell-'));
   const CODE_FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'clips.json'];
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -313,7 +314,15 @@
     wire();
     initAudio();
     setTimeout(() => { slow = true; renderStatus(); }, 12000);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) return; // first install, nothing to update
+        $('#updateBtn').textContent = 'App updated. Tap to reload.';
+        $('#updateBar').hidden = false;
+      });
+    }
     try {
       const r = await fetch('clips.json');
       const data = await r.json();
@@ -367,7 +376,7 @@
     if (!navigator.onLine) { toast('Offline. Running the saved version.'); return; }
     toast('Updating…');
     try {
-      const shell = await caches.open(SHELL_CACHE);
+      const shell = await caches.open(await shellCacheName());
       const stamp = Date.now();
       let fresh = null;
       await Promise.all(CODE_FILES.map(async (u) => {
