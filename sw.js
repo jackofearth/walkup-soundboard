@@ -4,7 +4,7 @@
 const SHELL = 'shell-v1';
 const CLIPS = 'clips-v1';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'clips.json',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'assets/logo.png', 'assets/logo-sm.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-600-normal.woff2',
   'fonts/barlow-condensed-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2'];
 

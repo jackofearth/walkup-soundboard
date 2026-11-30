@@ -19,7 +19,7 @@ Renaming a file changes the player's id, so a renamed player drops out of saved 
 - **Game**: tap a pad to play. The next batter is outlined. STOP is instant, Fade out takes 1.5 seconds. Tapping another pad cuts the current song.
 - **Order**: up/down arrows, remove to bench, add from bench. Changes save automatically on that phone. "Save as new…" copies a lineup, "Reset to default" restores everyone in standard order.
 - **Share code**: copy a lineup on your phone, paste it into "Import code" on the DJ's phone.
-- **Music**: opens the playlist in the Spotify app (Spotify's in-page player only does 30-second previews on phones). Start the playlist there and come back; a walk-up cuts in over it.
+- **Music**: one big button that opens the playlist in the Spotify app. Start it there and come back; a walk-up cuts in over it.
 
 ## First-time setup on the DJ's phone
 
@@ -27,5 +27,5 @@ Open the site, then iPhone: Share → Add to Home Screen. Android: menu → Inst
 
 ## Tweaks
 
-- Spotify playlist: change `SPOTIFY_ID` at the top of `app.js` and the link in `index.html`.
+- Spotify playlist: change the link on the big button in `index.html`.
 - If a service-worker change is needed, bump `SHELL`/`CLIPS` in `sw.js`.

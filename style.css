@@ -27,6 +27,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   display:flex;justify-content:space-between;align-items:center;gap:12px;
 }
 h1{margin:0;font:700 40px/.95 var(--head);letter-spacing:.01em}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{height:auto;flex:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
 .chip{font-size:14px;font-weight:600;color:#c8cde0;background:rgba(14,20,38,.45);border:1px solid rgba(235,231,219,.2);border-radius:999px;padding:4px 11px;white-space:nowrap}
 .chip.ok{color:var(--good);border-color:#2f6b55}
 
@@ -83,17 +85,14 @@ main{flex:1;min-height:0;position:relative}
 .addb{min-width:78px;height:44px;border:1px solid var(--red-ink);border-radius:8px;background:transparent;color:var(--ink);font:600 16px/1 var(--body)}
 
 /* music tab */
-.note{color:var(--muted);font-size:16px;line-height:1.45;margin:4px 0}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.panel h2{margin:0;font:700 28px/1.1 var(--head)}
-.btn-link{display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:8px;background:var(--red);color:#fff;font:700 26px/1 var(--head);letter-spacing:.05em;text-decoration:none}
-.btn2{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card2);font:500 16px/1 var(--body);color:var(--muted)}
-#spotifyHost iframe{border-radius:12px;width:100%}
+.music{justify-content:center}
+.spotify{display:flex;align-items:center;justify-content:center;gap:14px;min-height:112px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:700 32px/1 var(--head);letter-spacing:.06em;text-decoration:none}
 
 /* start overlay */
 .start{position:fixed;inset:0;z-index:10;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
 .start.gone{display:none}
 .start h1{font-size:56px}
+.hero{height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
 .start .hint{color:var(--muted);font-size:16px;max-width:300px;margin:0}
 .start p{margin:0;color:var(--muted)}
 .big{height:88px;width:100%;max-width:340px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 36px/1 var(--head);letter-spacing:.06em}

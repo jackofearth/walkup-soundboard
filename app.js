@@ -1,6 +1,5 @@
 'use strict';
 (() => {
-  const SPOTIFY_ID = '3zu3synT3SDHlI86SrWOqD';
   const KEY = 'walkup.v1';
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,7 +9,7 @@
   let st = { lineups: {}, current: 'Game 1', next: 0 };
   const buffers = new Map();
   let ctx = null, cur = null, playingId = null, wake = null;
-  let spCtl = null, spStarted = false, offlineOK = false;
+  let offlineOK = false;
 
   // ---------- state ----------
   function loadState() {
@@ -90,7 +89,6 @@
     const buf = buffers.get(id);
     if (!buf) { toast(byId.get(id).name + ' is still loading…'); return; }
     if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* ignore */ } }
-    pauseSpotify();
     stopCurrent(0.03);
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -135,35 +133,13 @@
     try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* ignore */ }
   }
 
-  // ---------- spotify ----------
-  function startSpotify() {
-    if (spStarted) return;
-    if (!navigator.onLine) { $('#spMsg').textContent = 'You are offline: the playlist needs a connection. Walk-ups still work.'; $('#spBtn').hidden = false; return; }
-    spStarted = true;
-    const host = document.createElement('div');
-    $('#spotifyHost').appendChild(host);
-    window.onSpotifyIframeApiReady = (api) => {
-      api.createController(host, { uri: 'spotify:playlist:' + SPOTIFY_ID, width: '100%', height: 352 }, (c) => { spCtl = c; });
-    };
-    const s = document.createElement('script');
-    s.src = 'https://open.spotify.com/embed/iframe-api/v1';
-    s.async = true;
-    s.onerror = () => {
-      host.innerHTML = '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/' + SPOTIFY_ID +
-        '" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
-      $('#spMsg').textContent = 'Basic player loaded (auto-pause is unavailable).';
-    };
-    document.head.appendChild(s);
-  }
-  function pauseSpotify() { try { if (spCtl && spCtl.pause) spCtl.pause(); } catch (e) { /* ignore */ } }
-
   // ---------- render ----------
   function renderStatus() {
-    const total = players.length, ready = buffers.size;
+    const total = players.length, ready = buffers.size, all = total > 0 && ready === total;
     const chip = $('#status');
-    chip.textContent = total ? (ready === total ? 'All ' + total + ' ready' + (offlineOK ? ' · offline OK' : '') : ready + '/' + total + ' loading') : 'No players';
-    chip.classList.toggle('ok', total > 0 && ready === total);
-    $('#startMsg').textContent = ready === total && total ? 'All ' + total + ' walk-ups ready' : 'Loading ' + ready + '/' + total + '…';
+    chip.textContent = !total ? 'No players' : !all ? ready + '/' + total + ' loading' : offlineOK ? 'All ' + total + ' ready' : total + ' ready · not saved offline yet';
+    chip.classList.toggle('ok', all && offlineOK);
+    $('#startMsg').textContent = all ? 'All ' + total + ' walk-ups ready' + (offlineOK ? ' · works offline' : '') : 'Loading ' + ready + '/' + total + '…';
   }
 
   function renderGame() {
@@ -244,7 +220,6 @@
     });
     document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
     $('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id); });
-    $('#spBtn').addEventListener('click', () => { $('#spBtn').hidden = true; startSpotify(); });
     $('#stopBtn').addEventListener('click', hardStop);
     $('#fadeBtn').addEventListener('click', fadeOut);
 
