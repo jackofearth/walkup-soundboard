@@ -100,7 +100,7 @@
     src.start();
     cur = me;
     const i = lineup().indexOf(id);
-    if (i >= 0) { st.next = i + 1; saveState(); }
+    if (i >= 0) { st.next = (i + 1) % lineup().length; saveState(); }
     setPlaying(id);
   }
 
@@ -197,7 +197,7 @@
     const l = lineup().slice();
     fn(l);
     st.lineups[st.current] = l;
-    st.next = Math.min(st.next, l.length);
+    if (st.next >= l.length) st.next = 0;
     saveState(); renderOrder(); renderGame();
   }
 
