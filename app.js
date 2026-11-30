@@ -1,7 +1,6 @@
 'use strict';
 (() => {
   const KEY = 'walkup.v1';
-  const APP_VERSION = '1.2';
   const SHELL_CACHE = 'shell-v1', CLIPS_CACHE = 'clips-v1';
   const CODE_FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'clips.json'];
   const $ = (s) => document.querySelector(s);
@@ -250,7 +249,7 @@
       checkForUpdate();
     });
     $('#audioWarnBtn').addEventListener('click', armAudio);
-    $('#refreshBtn').addEventListener('click', refreshApp);
+    document.querySelectorAll('[data-refresh]').forEach((b) => b.addEventListener('click', refreshApp));
     $('#updateBtn').addEventListener('click', refreshApp);
     setInterval(checkAudio, 2000);
     document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
@@ -320,7 +319,6 @@
       const data = await r.json();
       players = data.players || [];
       clipsGenerated = data.generated || '';
-      showVersion();
     } catch (e) {
       $('#startMsg').textContent = 'Could not load the player list. Open once with a connection.';
       return;
@@ -333,12 +331,6 @@
     renderStatus();
     cacheForOffline();
     checkForUpdate();
-  }
-
-  function showVersion() {
-    const d = clipsGenerated ? new Date(clipsGenerated) : null;
-    const when = d && !isNaN(d) ? d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown';
-    $('#ver').textContent = 'App v' + APP_VERSION + ' · songs updated ' + when;
   }
 
   // Copy any clip that is not saved yet into the offline cache (and drop clips no longer in use).
@@ -372,7 +364,7 @@
   // Pull the newest app files and songs straight from the server, then reload.
   async function refreshApp() {
     if (cur) { toast('A song is playing. Stop it first, then refresh.'); return; }
-    if (!navigator.onLine) { toast('Offline. Running the saved version (v' + APP_VERSION + ').'); return; }
+    if (!navigator.onLine) { toast('Offline. Running the saved version.'); return; }
     toast('Updating…');
     try {
       const shell = await caches.open(SHELL_CACHE);

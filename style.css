@@ -100,7 +100,7 @@ main{flex:1;min-height:0;position:relative}
 .start.gone{display:none}
 .start h1{font-size:56px}
 .hero{height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
-.ver{font-size:14px;color:var(--faint)}
+.heroRefresh{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px}
 .start .hint{color:var(--muted);font-size:16px;max-width:300px;margin:0}
 .start p{margin:0;color:var(--muted)}
 .big:disabled{opacity:.45;cursor:default}
