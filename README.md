@@ -25,6 +25,10 @@ Renaming a file changes the player's id, so a renamed player drops out of saved 
 
 Open the site, then iPhone: Share → Add to Home Screen. Android: menu → Install app. Open it from the home screen, wait for "All N ready", tap **Tap to start**, turn the volume up.
 
+## Game-day setup
+
+On the iPad/phone: Airplane mode on, Auto-Lock set to Never, volume up, plugged in. Open the app, wait for "All N ready", tap **Tap to start**. If a red "Audio paused" bar ever appears (after a call, lock or app switch), tap it to turn the sound back on. Spotify needs a data connection unless the playlist is downloaded for offline use (Premium).
+
 ## Tweaks
 
 - Spotify playlist: change the link on the big button in `index.html`.

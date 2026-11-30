@@ -9,7 +9,7 @@
   let st = { lineups: {}, current: 'Game 1', next: 0 };
   const buffers = new Map();
   let ctx = null, cur = null, playingId = null, wake = null;
-  let offlineOK = false, loadDone = false, slow = false;
+  let offlineOK = false, loadDone = false, slow = false, started = false, silentEl = null;
 
   // ---------- state ----------
   function loadState() {
@@ -42,6 +42,7 @@
   function initAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
+    ctx.onstatechange = checkAudio;
   }
   const decode = (ab) => new Promise((res, rej) => {
     const p = ctx.decodeAudioData(ab, res, rej);
@@ -84,11 +85,22 @@
     } catch (e) { /* already stopped */ }
   }
 
+  const audioOK = () => !!ctx && ctx.state === 'running';
+  function checkAudio() { $('#audioWarn').hidden = !started || audioOK(); }
+  // Wake audio back up after a call, lock screen or app switch. Needs to run from a tap.
+  async function armAudio() {
+    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { /* still asleep */ }
+    if (silentEl && silentEl.paused) silentEl.play().catch(() => {});
+    checkAudio();
+  }
+
   async function play(id) {
     if (!ctx) return;
     const buf = buffers.get(id);
     if (!buf) { toast(byId.get(id).name + ' is still loading…'); return; }
-    if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* ignore */ } }
+    if (!audioOK()) await armAudio();
+    else if (silentEl && silentEl.paused) silentEl.play().catch(() => {});
+    if (!audioOK()) { toast('Audio is asleep. Tap the red bar to turn sound back on.'); return; }
     stopCurrent(0.03);
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -126,6 +138,7 @@
       b.fill(128, 44);
       const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
       a.loop = true; a.volume = 0.01;
+      silentEl = a;
       a.play().catch(() => {});
     } catch (e) { /* ignore */ }
   }
@@ -223,11 +236,17 @@
       if (ctx) ctx.resume();
       silentLoop();
       keepAwake();
+      started = true;
       $('#start').classList.add('gone');
+      checkAudio();
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (!$('#start').classList.contains('gone')) return; keepAwake(); }
+      if (document.visibilityState !== 'visible' || !started) return;
+      armAudio();
+      keepAwake();
     });
+    $('#audioWarnBtn').addEventListener('click', armAudio);
+    setInterval(checkAudio, 2000);
     document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
     $('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id); });
     $('#stopBtn').addEventListener('click', hardStop);
