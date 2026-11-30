@@ -26,10 +26,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   border-bottom:3px solid var(--red);
   display:flex;justify-content:space-between;align-items:center;gap:12px;
 }
-h1{margin:0;font:700 40px/.95 var(--head);letter-spacing:.01em}
+h1{margin:0;font:700 40px/.95 var(--head);letter-spacing:.01em;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand img{height:auto;flex:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
-.chip{font-size:14px;font-weight:600;color:#c8cde0;background:rgba(14,20,38,.45);border:1px solid rgba(235,231,219,.2);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.hright{display:flex;align-items:center;gap:8px;min-width:0}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:999px;border:1px solid rgba(235,231,219,.25);background:rgba(14,20,38,.45);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.chip{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;color:#c8cde0;background:rgba(14,20,38,.45);border:1px solid rgba(235,231,219,.2);border-radius:999px;padding:4px 11px;white-space:nowrap}
 .chip.ok{color:var(--good);border-color:#2f6b55}
 
 /* tabs */
@@ -42,6 +44,7 @@ main{flex:1;min-height:0;position:relative}
 .tab[hidden]{display:none}
 .tab.off{left:-9999px;width:100%;opacity:0;pointer-events:none}
 
+.upd button{width:100%;min-height:52px;border:0;background:var(--navy);color:var(--ink);font:700 20px/1.2 var(--head);letter-spacing:.04em;padding:8px 16px}
 .warn button{width:100%;min-height:52px;border:0;background:var(--red);color:#fff;font:700 20px/1.2 var(--head);letter-spacing:.04em;padding:8px 16px}
 
 /* game pads */
@@ -97,6 +100,7 @@ main{flex:1;min-height:0;position:relative}
 .start.gone{display:none}
 .start h1{font-size:56px}
 .hero{height:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.ver{font-size:14px;color:var(--faint)}
 .start .hint{color:var(--muted);font-size:16px;max-width:300px;margin:0}
 .start p{margin:0;color:var(--muted)}
 .big:disabled{opacity:.45;cursor:default}

@@ -1,6 +1,9 @@
 'use strict';
 (() => {
   const KEY = 'walkup.v1';
+  const APP_VERSION = '1.2';
+  const SHELL_CACHE = 'shell-v1', CLIPS_CACHE = 'clips-v1';
+  const CODE_FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'clips.json'];
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -9,7 +12,7 @@
   let st = { lineups: {}, current: 'Game 1', next: 0 };
   const buffers = new Map();
   let ctx = null, cur = null, playingId = null, wake = null;
-  let offlineOK = false, loadDone = false, slow = false, started = false, silentEl = null;
+  let offlineOK = false, loadDone = false, slow = false, started = false, silentEl = null, clipsGenerated = '';
 
   // ---------- state ----------
   function loadState() {
@@ -150,7 +153,7 @@
   function renderStatus() {
     const total = players.length, ready = buffers.size, all = total > 0 && ready === total;
     const chip = $('#status'), btn = $('#startBtn');
-    chip.textContent = !total ? 'No players' : !all ? ready + '/' + total + ' loading' : offlineOK ? 'All ' + total + ' ready' : total + ' ready · not saved offline yet';
+    chip.textContent = !total ? 'No players' : !all ? ready + '/' + total + ' loading' : offlineOK ? 'All ' + total + ' ready' : 'Not saved offline yet';
     chip.classList.toggle('ok', all && offlineOK);
     // Start is locked until every clip is loaded, unless loading failed or is taking too long.
     if (all) {
@@ -244,8 +247,11 @@
       if (document.visibilityState !== 'visible' || !started) return;
       armAudio();
       keepAwake();
+      checkForUpdate();
     });
     $('#audioWarnBtn').addEventListener('click', armAudio);
+    $('#refreshBtn').addEventListener('click', refreshApp);
+    $('#updateBtn').addEventListener('click', refreshApp);
     setInterval(checkAudio, 2000);
     document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
     $('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id); });
@@ -311,7 +317,10 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     try {
       const r = await fetch('clips.json');
-      players = (await r.json()).players || [];
+      const data = await r.json();
+      players = data.players || [];
+      clipsGenerated = data.generated || '';
+      showVersion();
     } catch (e) {
       $('#startMsg').textContent = 'Could not load the player list. Open once with a connection.';
       return;
@@ -323,19 +332,64 @@
     loadDone = true;
     renderStatus();
     cacheForOffline();
+    checkForUpdate();
   }
 
-  // The first visit loads clips before the service worker controls the page,
-  // so copy any clip that is not cached yet into the offline cache explicitly.
+  function showVersion() {
+    const d = clipsGenerated ? new Date(clipsGenerated) : null;
+    const when = d && !isNaN(d) ? d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown';
+    $('#ver').textContent = 'App v' + APP_VERSION + ' · songs updated ' + when;
+  }
+
+  // Copy any clip that is not saved yet into the offline cache (and drop clips no longer in use).
+  async function cacheClipList(list, prune) {
+    const c = await caches.open(CLIPS_CACHE);
+    for (const p of list) { if (!(await c.match(p.file))) await c.add(p.file); }
+    if (!prune) return; // only prune from a list known to be the newest
+    const keep = new Set(list.map((p) => new URL(p.file, location.href).href));
+    for (const k of await c.keys()) if (!keep.has(k.url)) await c.delete(k);
+  }
   async function cacheForOffline() {
     if (!('serviceWorker' in navigator) || !window.caches) return;
     try {
       await navigator.serviceWorker.ready;
-      const c = await caches.open('clips-v1');
-      for (const p of players) { if (!(await c.match(p.file))) await c.add(p.file); }
+      await cacheClipList(players);
       offlineOK = true;
       renderStatus();
     } catch (e) { /* stays online-only until next visit */ }
   }
+
+  // Ask the server (bypassing every cache) whether the songs changed since this copy loaded.
+  async function checkForUpdate() {
+    if (!navigator.onLine || !clipsGenerated) return;
+    try {
+      const r = await fetch('clips.json?fresh=' + Date.now(), { cache: 'no-store' });
+      const j = await r.json();
+      if (j.generated && j.generated !== clipsGenerated) $('#updateBar').hidden = false;
+    } catch (e) { /* offline or blocked: ignore */ }
+  }
+
+  // Pull the newest app files and songs straight from the server, then reload.
+  async function refreshApp() {
+    if (cur) { toast('A song is playing. Stop it first, then refresh.'); return; }
+    if (!navigator.onLine) { toast('Offline. Running the saved version (v' + APP_VERSION + ').'); return; }
+    toast('Updating…');
+    try {
+      const shell = await caches.open(SHELL_CACHE);
+      const stamp = Date.now();
+      let fresh = null;
+      await Promise.all(CODE_FILES.map(async (u) => {
+        const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'fresh=' + stamp, { cache: 'no-store' });
+        if (!r.ok) throw new Error(u);
+        if (u === 'clips.json') fresh = await r.clone().json();
+        await shell.put(u, r);
+      }));
+      if (fresh && fresh.players) await cacheClipList(fresh.players, true); // songs saved before the reload
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+    } catch (e) { toast('Could not reach the server. Keeping the saved version.'); return; }
+    location.reload();
+  }
+
   boot();
 })();

@@ -22,11 +22,15 @@
   <p id="startMsg">Loading…</p>
   <button id="startBtn" class="big">Tap to start</button>
   <p class="hint">Turn the volume up. Tapping starts the sound system.</p>
+  <p id="ver" class="ver"></p>
 </div>
 
 <header class="masthead">
   <div class="brand"><img src="assets/logo-sm.png" alt="" width="34"><h1>Walk-ups</h1></div>
-  <span id="status" class="chip">Loading…</span>
+  <div class="hright">
+    <span id="status" class="chip">Loading…</span>
+    <button id="refreshBtn" class="iconbtn" aria-label="Check for updates and refresh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+  </div>
 </header>
 <nav class="tabs" aria-label="Sections">
   <button data-tab="game" aria-selected="true">Game</button>
@@ -36,6 +40,10 @@
 
 <div id="audioWarn" class="warn" hidden>
   <button id="audioWarnBtn">Audio paused. Tap here to turn the sound back on.</button>
+</div>
+
+<div id="updateBar" class="upd" hidden>
+  <button id="updateBtn">New songs available. Tap to update.</button>
 </div>
 
 <main>
