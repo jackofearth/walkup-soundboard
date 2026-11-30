@@ -69,8 +69,9 @@ main{flex:1;min-height:0;position:relative}
 
 /* bottom bars */
 .bar{display:flex;gap:12px;padding:12px max(16px,calc((100% - 900px)/2 + 16px)) calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line);background:var(--surface)}
-.stop{flex:1;height:72px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 34px/1 var(--head);letter-spacing:.08em}
-.fade{width:116px;height:72px;border:1px solid var(--line);border-radius:8px;background:var(--card2);font:600 17px/1 var(--body)}
+.stop,.fade{flex:1;height:72px;border-radius:8px;font:700 30px/1 var(--head);letter-spacing:.08em}
+.stop{border:0;background:var(--red);color:#fff}
+.fade{border:1px solid var(--line);background-color:var(--card2);color:var(--ink)}
 .ghost{height:60px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--card2);font:600 16px/1 var(--body)}
 .primary{flex:1;height:60px;border:0;border-radius:8px;background:var(--navy);color:var(--ink);font:700 24px/1 var(--head);letter-spacing:.04em}
 
