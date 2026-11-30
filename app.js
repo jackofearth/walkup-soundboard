@@ -138,7 +138,7 @@
   // ---------- spotify ----------
   function startSpotify() {
     if (spStarted) return;
-    if (!navigator.onLine) { $('#spMsg').textContent = 'You are offline: the playlist needs a connection. Walk-ups still work.'; return; }
+    if (!navigator.onLine) { $('#spMsg').textContent = 'You are offline: the playlist needs a connection. Walk-ups still work.'; $('#spBtn').hidden = false; return; }
     spStarted = true;
     const host = document.createElement('div');
     $('#spotifyHost').appendChild(host);
@@ -223,7 +223,6 @@
       if (t === 'music') { el.classList.toggle('off', name !== 'music'); el.setAttribute('aria-hidden', String(name !== 'music')); }
       else el.hidden = name !== t;
     }
-    if (name === 'music') startSpotify();
     if (name === 'order') renderOrder();
   }
 
@@ -245,6 +244,7 @@
     });
     document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
     $('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id); });
+    $('#spBtn').addEventListener('click', () => { $('#spBtn').hidden = true; startSpotify(); });
     $('#stopBtn').addEventListener('click', hardStop);
     $('#fadeBtn').addEventListener('click', fadeOut);
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0F1B2D">
+<meta name="theme-color" content="#0e1426">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,20 +20,18 @@
   <h1>Walk-ups</h1>
   <p id="startMsg">Loading…</p>
   <button id="startBtn" class="big">Tap to start</button>
-  <p class="hint">Turn the phone off silent and turn the volume up. Tapping starts the sound system.</p>
+  <p class="hint">Turn the volume up. Tapping starts the sound system.</p>
 </div>
 
-<header>
-  <div class="hrow">
-    <h1>Walk-ups</h1>
-    <span id="status" class="chip">Loading…</span>
-  </div>
-  <nav class="tabs" aria-label="Sections">
-    <button data-tab="game" aria-selected="true">Game</button>
-    <button data-tab="order" aria-selected="false">Order</button>
-    <button data-tab="music" aria-selected="false">Music</button>
-  </nav>
+<header class="masthead">
+  <h1>Walk-ups</h1>
+  <span id="status" class="chip">Loading…</span>
 </header>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="game" aria-selected="true">Game</button>
+  <button data-tab="order" aria-selected="false">Order</button>
+  <button data-tab="music" aria-selected="false">Music</button>
+</nav>
 
 <main>
   <section id="tab-game" class="tab">
@@ -54,10 +52,14 @@
 
   <section id="tab-music" class="tab off" aria-hidden="true">
     <div class="scroll">
-      <p class="note">Between innings. Needs a connection and a Spotify login. Walk-ups pause the playlist automatically.</p>
+      <div class="panel">
+        <h2>Between innings</h2>
+        <p class="note">Spotify's in-page player only plays 30-second previews on phones, so use the Spotify app. Start the playlist there, then come back here. A walk-up will cut in over it.</p>
+        <a class="btn-link" href="https://open.spotify.com/playlist/3zu3synT3SDHlI86SrWOqD" target="_blank" rel="noopener">OPEN IN SPOTIFY</a>
+      </div>
+      <button id="spBtn" class="btn2">Try the in-app player (previews only)</button>
       <div id="spotifyHost"></div>
       <p id="spMsg" class="note"></p>
-      <a class="btn-link" href="https://open.spotify.com/playlist/3zu3synT3SDHlI86SrWOqD" target="_blank" rel="noopener">Open in Spotify app</a>
     </div>
   </section>
 </main>
