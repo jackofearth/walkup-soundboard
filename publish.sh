@@ -1,11 +1,16 @@
 #!/bin/bash
 # One command to update the app:  bash publish.sh
 # Trims every song in the songs folder, commits, and pushes. Safe to run again and again.
-# By default the songs folder is the one this folder sits inside ("..").
+# By default it reads your songs from ~/Downloads/walkup songs.
 #   bash publish.sh "/some/other/folder"
 set -e
 cd "$(dirname "$0")"
-SRC="${1:-..}"
+SRC="${1:-$HOME/Downloads/walkup songs}"
+if [ ! -d "$SRC" ]; then
+  echo "Can't find your songs folder: $SRC"
+  echo "Run it like this:  bash publish.sh \"/path/to/your/songs\""
+  exit 1
+fi
 
 # First run only: link this folder to GitHub without needing a fresh clone.
 if [ ! -d .git ]; then

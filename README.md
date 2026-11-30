@@ -8,7 +8,7 @@ Offline-capable phone app (PWA) for walk-up songs. Tap a pad, the clip plays ins
    - `Dean.mp3` → player "Dean", clip starts at 0:00
    - `Dean @1:05.mp3` → clip starts at 1:05 (`@45` means 45 seconds)
    - `3 Mark.mp3` → a leading number (not 0) sets the default batting order; everyone else is A–Z
-2. Run `bash publish.sh` from this folder. It trims the songs (needs `ffmpeg`: `brew install ffmpeg`), commits and pushes in one go. The first run links the folder to GitHub itself, so no cloning is ever needed. Clips default to 30 seconds with a 1.5 second fade (`node tools/build.mjs "<folder>" --len 20` for shorter).
+2. Run `bash publish.sh` from this folder (it reads songs from `~/Downloads/walkup songs`; give it another folder as an argument if you move them). It trims the songs (needs `ffmpeg`: `brew install ffmpeg`), commits and pushes in one go. The first run links the folder to GitHub itself, so no cloning is ever needed. Clips default to 30 seconds with a 1.5 second fade (`node tools/build.mjs "<folder>" --len 20` for shorter).
 3. GitHub Pages updates in a minute or two.
 4. On the DJ's phone: open the app **twice** (the first open fetches the update in the background, the second shows it). Check the header says "All N ready · offline OK".
 
