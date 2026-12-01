@@ -5,7 +5,7 @@
 #   bash publish.sh "/some/other/folder"
 set -e
 cd "$(dirname "$0")"
-SRC="${1:-$HOME/Downloads/walkup songs}"
+SRC="${1:-$HOME/Developer/walkup-soundboard songs}"
 if [ ! -d "$SRC" ]; then
   echo "Can't find your songs folder: $SRC"
   echo "Run it like this:  bash publish.sh \"/path/to/your/songs\""

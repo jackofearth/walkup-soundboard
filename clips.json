@@ -1,6 +1,14 @@
 {
-  "generated": "2026-11-30T12:29:35.469Z",
+  "generated": "2026-12-01T01:53:07.252Z",
   "players": [
+    {
+      "id": "andrew",
+      "name": "Andrew",
+      "title": "",
+      "file": "clips/andrew.mp3?v=d20b40f5",
+      "start": 0,
+      "duration": 30
+    },
     {
       "id": "dean",
       "name": "Dean",
@@ -22,6 +30,14 @@
       "name": "Mark",
       "title": "",
       "file": "clips/mark.mp3?v=64539f09",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "phil",
+      "name": "Phil",
+      "title": "",
+      "file": "clips/phil.mp3?v=f46f7b9e",
       "start": 0,
       "duration": 30
     }
