@@ -3,7 +3,7 @@
 // Clips: cache-first (each clip URL carries a content hash, so changed clips re-download).
 // When a new clips.json arrives, its clips are downloaded straight away so the next offline launch has them.
 // Bump VERSION on every release: a new version installs a fresh, matching set of app files all at once.
-const VERSION = '2026-12-03-b';
+const VERSION = '2026-12-03-c';
 const SHELL = 'shell-' + VERSION;
 const CLIPS = 'clips-v1';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'clips.json',
