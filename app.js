@@ -182,8 +182,7 @@
     g.scrollTop = top;
   }
 
-  const ICON_UP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
-  const ICON_DN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const ICON_GRIP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>';
   const ICON_X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
   function renderOrder() {
@@ -193,9 +192,9 @@
       '<button class="lchip" data-lineup="' + esc(n) + '" aria-pressed="' + (n === st.current) + '">' + esc(n) + '</button>').join('');
     const rows = ids.map((id, i) => {
       const n = esc(byId.get(id).name);
-      return '<div class="row"><span class="pos">' + (i + 1) + '</span><span class="who">' + n + '</span>' +
-        '<button class="ib" data-act="up" data-i="' + i + '" aria-label="Move ' + n + ' up"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>' +
-        '<button class="ib" data-act="down" data-i="' + i + '" aria-label="Move ' + n + ' down"' + (i === ids.length - 1 ? ' disabled' : '') + '>' + ICON_DN + '</button>' +
+      return '<div class="row" data-id="' + esc(id) + '">' +
+        '<button class="grip" data-grip aria-label="Reorder ' + n + '. Drag, or use the up and down arrow keys.">' + ICON_GRIP + '</button>' +
+        '<span class="pos">' + (i + 1) + '</span><span class="who">' + n + '</span>' +
         '<button class="ib rm" data-act="remove" data-i="' + i + '" aria-label="Move ' + n + ' to bench">' + ICON_X + '</button></div>';
     }).join('');
     const benchRows = bench.map((id) => {
@@ -207,6 +206,87 @@
       '<div class="small"><button data-act="rename">Rename</button><button data-act="delete">Delete</button><button data-act="share">Copy share code</button><button data-act="import">Import code</button></div>' +
       '<div class="label">BATTING ORDER · ' + ids.length + '</div>' + (rows || '<p class="note">Empty. Add players from the bench.</p>') +
       '<div class="label">BENCH · ' + bench.length + '</div>' + (benchRows || '<p class="note">Everyone is in the lineup.</p>');
+  }
+
+  // ---------- drag to reorder ----------
+  // Grab the handle on a row and drag it; the other rows shuffle out of the way.
+  // The handle has touch-action:none so the rest of the list still scrolls normally.
+  function setupDrag() {
+    const box = $('#order');
+    let drag = null;
+
+    const renumber = () => box.querySelectorAll('.row[data-id]:not(.bench)').forEach((r, i) => { r.querySelector('.pos').textContent = i + 1; });
+
+    function place() {
+      if (!drag) return;
+      const { row, grab } = drag;
+      row.style.transform = 'none';
+      for (let guard = 0; guard < 40; guard++) {
+        const r = row.getBoundingClientRect();
+        const centre = drag.y - grab + r.height / 2;
+        const prev = row.previousElementSibling, next = row.nextElementSibling;
+        if (prev && prev.matches('.row[data-id]:not(.bench)') && centre < prev.getBoundingClientRect().top + prev.offsetHeight / 2) prev.before(row);
+        else if (next && next.matches('.row[data-id]:not(.bench)') && centre > next.getBoundingClientRect().top + next.offsetHeight / 2) next.after(row);
+        else break;
+      }
+      const r = row.getBoundingClientRect();
+      row.style.transform = 'translateY(' + (drag.y - grab - r.top) + 'px)';
+      renumber();
+    }
+
+    function tick() {
+      if (!drag) return;
+      const cr = box.getBoundingClientRect(), edge = 70;
+      let v = 0;
+      if (drag.y < cr.top + edge) v = -Math.ceil((cr.top + edge - drag.y) / 5);
+      else if (drag.y > cr.bottom - edge) v = Math.ceil((drag.y - (cr.bottom - edge)) / 5);
+      if (v) { box.scrollTop += Math.max(-18, Math.min(18, v)); place(); }
+      drag.raf = requestAnimationFrame(tick);
+    }
+
+    function finish(commit) {
+      if (!drag) return;
+      const d = drag; drag = null;
+      cancelAnimationFrame(d.raf);
+      d.row.classList.remove('dragging');
+      d.row.style.transform = '';
+      box.classList.remove('dragging-list');
+      try { box.releasePointerCapture(d.pid); } catch {}
+      const ids = [...box.querySelectorAll('.row[data-id]:not(.bench)')].map((r) => r.dataset.id);
+      const before = lineup();
+      if (commit && ids.length === before.length && ids.some((id, i) => id !== before[i])) mutate((l) => { l.splice(0, l.length, ...ids); });
+      else renderOrder();
+    }
+
+    box.addEventListener('pointerdown', (e) => {
+      const grip = e.target.closest('[data-grip]');
+      if (!grip || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault();
+      const row = grip.closest('.row');
+      const top = row.getBoundingClientRect().top;
+      drag = { row, grip, pid: e.pointerId, y: e.clientY, grab: e.clientY - top, raf: 0 };
+      box.setPointerCapture(e.pointerId); // capture on the list, not the row: the row moves in the DOM while dragging
+      row.classList.add('dragging');
+      box.classList.add('dragging-list');
+      drag.raf = requestAnimationFrame(tick);
+      place();
+    });
+    box.addEventListener('pointermove', (e) => { if (drag && e.pointerId === drag.pid) { drag.y = e.clientY; place(); } });
+    box.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.pid) finish(true); });
+    box.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.pid) finish(false); });
+    box.addEventListener('lostpointercapture', (e) => { if (drag && e.pointerId === drag.pid) finish(true); });
+
+    // Keyboard: focus the handle, press Up or Down to move that player.
+    box.addEventListener('keydown', (e) => {
+      const grip = e.target.closest('[data-grip]');
+      if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      const id = grip.closest('.row').dataset.id, l = lineup(), i = l.indexOf(id), j = i + (e.key === 'ArrowUp' ? -1 : 1);
+      if (i < 0 || j < 0 || j >= l.length) return;
+      mutate((a) => { [a[i], a[j]] = [a[j], a[i]]; });
+      const g = box.querySelector('.row[data-id="' + CSS.escape(id) + '"] [data-grip]');
+      if (g) g.focus();
+    });
   }
 
   function mutate(fn) {
@@ -258,6 +338,7 @@
     $('#stopBtn').addEventListener('click', hardStop);
     $('#fadeBtn').addEventListener('click', fadeOut);
 
+    setupDrag();
     $('#order').addEventListener('click', (e) => {
       const lc = e.target.closest('[data-lineup]');
       if (lc) { st.current = lc.dataset.lineup; st.next = 0; saveState(); renderOrder(); renderGame(); return; }
@@ -265,8 +346,6 @@
       if (!b) return;
       const i = Number(b.dataset.i);
       switch (b.dataset.act) {
-        case 'up': mutate((l) => { [l[i - 1], l[i]] = [l[i], l[i - 1]]; }); break;
-        case 'down': mutate((l) => { [l[i + 1], l[i]] = [l[i], l[i + 1]]; }); break;
         case 'remove': mutate((l) => { l.splice(i, 1); }); break;
         case 'add': mutate((l) => { l.push(b.dataset.id); }); break;
         case 'rename': {
