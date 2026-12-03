@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Trims your walk-up songs into short clips and writes clips.json.
 //
-//   node tools/build.mjs "<folder with your mp3s>" [--len 30]
+//   node tools/build.mjs "<folder with your mp3s>" [--len 30] [--no-normalise]
 //
 // File names control everything:
 //   "00 Dean.mp3"          -> player "Dean", clip starts at 0:00
@@ -21,6 +21,8 @@ const args = process.argv.slice(2);
 let len = 30;
 const li = args.indexOf('--len');
 if (li >= 0) { len = Number(args[li + 1]); args.splice(li, 2); }
+const ni = args.indexOf('--no-normalise');
+if (ni >= 0) args.splice(ni, 1);
 const src = args[0];
 if (!src || !Number.isFinite(len) || len < 5) {
   console.error('Usage: node tools/build.mjs "<folder with mp3s>" [--len 30]');
@@ -28,6 +30,12 @@ if (!src || !Number.isFinite(len) || len < 5) {
 }
 
 const FADE = 1.5;
+// Loudness: every clip is gain-adjusted to the same integrated loudness so no walk-up
+// is much louder than the next. -13 LUFS leaves headroom; a limiter stops peaks clipping.
+// Pass --no-normalise to skip.
+const NORMALISE = !process.argv.includes('--no-normalise');
+const TARGET_LUFS = -13;
+
 const outDir = join(root, 'clips');
 mkdirSync(outDir, { recursive: true });
 
@@ -68,16 +76,26 @@ for (const it of items) {
   const clipLen = Math.min(len, avail);
   const id = slug(it.name);
   const out = join(outDir, id + '.mp3');
+  let gain = 0;
+  if (NORMALISE) {
+    const m = run('ffmpeg', ['-hide_banner', '-ss', String(it.start), '-t', String(clipLen), '-i', input, '-vn', '-af', 'ebur128', '-f', 'null', '-']);
+    const sum = (m.stderr || '').split('Summary:')[1] || '';
+    const lufs = Number((sum.match(/I:\s*(-?[\d.]+)\s*LUFS/) || [])[1]);
+    if (Number.isFinite(lufs)) gain = Math.max(-20, Math.min(12, TARGET_LUFS - lufs));
+  }
+  const chain = [];
+  if (gain) chain.push(`volume=${gain.toFixed(2)}dB`, 'alimiter=limit=0.89:level=disabled');
+  chain.push('afade=t=in:d=0.03', `afade=t=out:st=${Math.max(0, clipLen - FADE).toFixed(2)}:d=${FADE}`);
   const r = run('ffmpeg', [
     '-y', '-v', 'error', '-ss', String(it.start), '-i', input, '-t', String(clipLen), '-vn',
-    '-af', `afade=t=in:d=0.03,afade=t=out:st=${Math.max(0, clipLen - FADE).toFixed(2)}:d=${FADE}`,
+    '-af', chain.join(','),
     '-ac', '2', '-ar', '44100', '-b:a', '128k', out,
   ]);
   if (r.status !== 0) { console.error('ffmpeg failed for', it.file, r.stderr); continue; }
   const hash = createHash('md5').update(readFileSync(out)).digest('hex').slice(0, 8);
   keep.add(id + '.mp3');
   players.push({ id, name: it.name, title, file: `clips/${id}.mp3?v=${hash}`, start: it.start, duration: Math.round(clipLen) });
-  console.log(`✓ ${it.name}  (${it.start}s → ${Math.round(clipLen)}s)`);
+  console.log(`✓ ${it.name}  (${it.start}s → ${Math.round(clipLen)}s)${gain ? `  gain ${gain > 0 ? '+' : ''}${gain.toFixed(1)} dB` : ''}`);
 }
 
 for (const f of readdirSync(outDir)) if (f.endsWith('.mp3') && !keep.has(f)) rmSync(join(outDir, f));

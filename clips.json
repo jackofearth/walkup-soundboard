@@ -1,43 +1,83 @@
 {
-  "generated": "2026-12-01T01:53:07.252Z",
+  "generated": "2026-12-03T01:27:31.119Z",
   "players": [
     {
-      "id": "andrew",
-      "name": "Andrew",
+      "id": "andrew-hart",
+      "name": "Andrew Hart",
       "title": "",
-      "file": "clips/andrew.mp3?v=d20b40f5",
+      "file": "clips/andrew-hart.mp3?v=b27557cf",
       "start": 0,
       "duration": 30
     },
     {
-      "id": "dean",
-      "name": "Dean",
+      "id": "angus-hart",
+      "name": "Angus Hart",
       "title": "",
-      "file": "clips/dean.mp3?v=1699ca9e",
+      "file": "clips/angus-hart.mp3?v=a34fbe87",
       "start": 0,
       "duration": 30
     },
     {
-      "id": "jack",
-      "name": "Jack",
+      "id": "brendan-duong",
+      "name": "Brendan Duong",
       "title": "",
-      "file": "clips/jack.mp3?v=62738e33",
+      "file": "clips/brendan-duong.mp3?v=05586c9a",
       "start": 0,
       "duration": 30
     },
     {
-      "id": "mark",
-      "name": "Mark",
+      "id": "dean-smart",
+      "name": "Dean Smart",
       "title": "",
-      "file": "clips/mark.mp3?v=64539f09",
+      "file": "clips/dean-smart.mp3?v=850bb419",
       "start": 0,
       "duration": 30
     },
     {
-      "id": "phil",
-      "name": "Phil",
+      "id": "jack-holden",
+      "name": "Jack Holden",
       "title": "",
-      "file": "clips/phil.mp3?v=f46f7b9e",
+      "file": "clips/jack-holden.mp3?v=487d6740",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "kurt-baird",
+      "name": "Kurt Baird",
+      "title": "",
+      "file": "clips/kurt-baird.mp3?v=a332c3c0",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "mark-turner",
+      "name": "Mark Turner",
+      "title": "",
+      "file": "clips/mark-turner.mp3?v=e009dc8c",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "owen-mcgeary",
+      "name": "Owen McGeary",
+      "title": "",
+      "file": "clips/owen-mcgeary.mp3?v=01d81e33",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "phil-petrides",
+      "name": "Phil Petrides",
+      "title": "",
+      "file": "clips/phil-petrides.mp3?v=a72af7b0",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "william-jackson",
+      "name": "William Jackson",
+      "title": "",
+      "file": "clips/william-jackson.mp3?v=e8c47904",
       "start": 0,
       "duration": 30
     }
