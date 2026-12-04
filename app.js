@@ -9,7 +9,7 @@
 
   let players = [];
   const byId = new Map();
-  let st = { lineups: {}, current: 'Game 1', next: 0 };
+  let st = { lineups: {}, current: 'Game 1', next: 0, names: {} };
   const buffers = new Map();
   let ctx = null, cur = null, playingId = null, wake = null;
   let offlineOK = false, loadDone = false, slow = false, started = false, silentEl = null, clipsGenerated = '';
@@ -20,12 +20,19 @@
   }
   function saveState() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } }
   const defaultOrder = () => players.map((p) => p.id);
+  // Spares (files named "EXTRA …") start on the bench, not in the default batting order.
+  const defaultLineup = () => players.filter((p) => !p.extra).map((p) => p.id);
+  // Cards can be renamed on this device (display name only; the song stays the same).
+  function applyNames() {
+    if (!st.names || typeof st.names !== 'object') st.names = {};
+    for (const p of players) { p.orig = p.orig || p.name; p.name = st.names[p.id] || p.orig; }
+  }
   const lineup = () => st.lineups[st.current] || [];
   function sanitize() {
     for (const k of Object.keys(st.lineups)) {
       st.lineups[k] = [...new Set(st.lineups[k])].filter((id) => byId.has(id));
     }
-    if (!Object.keys(st.lineups).length) st.lineups['Game 1'] = defaultOrder();
+    if (!Object.keys(st.lineups).length) st.lineups['Game 1'] = defaultLineup();
     if (!st.lineups[st.current]) st.current = Object.keys(st.lineups)[0];
     if (!(st.next >= 0)) st.next = 0;
     saveState();
@@ -183,6 +190,7 @@
   }
 
   const ICON_GRIP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>';
+  const ICON_EDIT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   const ICON_X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
   function renderOrder() {
@@ -195,11 +203,12 @@
       return '<div class="row" data-id="' + esc(id) + '">' +
         '<button class="grip" data-grip aria-label="Reorder ' + n + '. Drag, or use the up and down arrow keys.">' + ICON_GRIP + '</button>' +
         '<span class="pos">' + (i + 1) + '</span><span class="who">' + n + '</span>' +
+        '<button class="ib ed" data-act="rename-card" data-id="' + esc(id) + '" aria-label="Rename ' + n + '">' + ICON_EDIT + '</button>' +
         '<button class="ib rm" data-act="remove" data-i="' + i + '" aria-label="Move ' + n + ' to bench">' + ICON_X + '</button></div>';
     }).join('');
     const benchRows = bench.map((id) => {
       const n = esc(byId.get(id).name);
-      return '<div class="row bench"><span class="who">' + n + '</span><button class="addb" data-act="add" data-id="' + esc(id) + '" aria-label="Add ' + n + ' to batting order">Add</button></div>';
+      return '<div class="row bench"><span class="who">' + n + '</span><button class="ib ed" data-act="rename-card" data-id="' + esc(id) + '" aria-label="Rename ' + n + '">' + ICON_EDIT + '</button><button class="addb" data-act="add" data-id="' + esc(id) + '" aria-label="Add ' + n + ' to batting order">Add</button></div>';
     }).join('');
     $('#order').innerHTML =
       '<div class="chips">' + chips + '</div>' +
@@ -357,8 +366,19 @@
           if (Object.keys(st.lineups).length < 2) { toast('Keep at least one lineup.'); break; }
           if (confirm('Delete lineup "' + st.current + '"?')) { delete st.lineups[st.current]; st.current = Object.keys(st.lineups)[0]; st.next = 0; saveState(); renderOrder(); renderGame(); }
           break;
+        case 'rename-card': {
+          const p = byId.get(b.dataset.id);
+          if (!p) break;
+          const v = prompt('Name for this card (leave blank to restore "' + p.orig + '")', p.name);
+          if (v === null) break;
+          const nm = v.trim().slice(0, 40);
+          if (!nm || nm === p.orig) delete st.names[p.id]; else st.names[p.id] = nm;
+          applyNames(); saveState(); renderOrder(); renderGame();
+          break;
+        }
         case 'share': {
-          const code = 'walkup1|' + st.current + '|' + lineup().join(',');
+          const nm = {}; for (const id of lineup()) if (st.names[id]) nm[id] = st.names[id];
+          const code = 'walkup1|' + st.current + '|' + lineup().join(',') + (Object.keys(nm).length ? '|' + encodeURIComponent(JSON.stringify(nm)) : '');
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => toast('Share code copied'), () => prompt('Copy this code', code));
           else prompt('Copy this code', code);
           break;
@@ -369,6 +389,8 @@
           if (parts[0] !== 'walkup1' || parts.length < 3) { if (code) toast('That is not a valid share code.'); break; }
           const ids = parts[2].split(',').filter((id) => byId.has(id));
           const n = uniqueName(parts[1] || 'Imported');
+          if (parts[3]) { try { const nm = JSON.parse(decodeURIComponent(parts[3])); for (const id of ids) if (typeof nm[id] === 'string' && nm[id].trim()) st.names[id] = nm[id].trim().slice(0, 40); } catch { /* ignore bad names */ } }
+          applyNames();
           st.lineups[n] = ids; st.current = n; st.next = 0; saveState(); renderOrder(); renderGame();
           toast('Imported "' + n + '"');
           break;
@@ -376,8 +398,8 @@
       }
     });
     $('#resetBtn').addEventListener('click', () => {
-      if (!confirm('Reset "' + st.current + '" to the default order (everyone, standard order)?')) return;
-      st.lineups[st.current] = defaultOrder(); st.next = 0; saveState(); renderOrder(); renderGame();
+      if (!confirm('Reset "' + st.current + '" to the default order (everyone except spares, standard order)?')) return;
+      st.lineups[st.current] = defaultLineup(); st.next = 0; saveState(); renderOrder(); renderGame();
     });
     $('#saveAsBtn').addEventListener('click', () => {
       const n = (prompt('Name for the new lineup', uniqueName('Game')) || '').trim();
@@ -413,6 +435,7 @@
     }
     players.forEach((p) => byId.set(p.id, p));
     sanitize();
+    applyNames();
     renderStatus(); renderGame(); renderOrder();
     await loadAll();
     loadDone = true;

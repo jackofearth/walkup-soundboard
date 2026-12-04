@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Trims your walk-up songs into short clips and writes clips.json.
 //
-//   node tools/build.mjs "<folder with your mp3s>" [--len 30] [--no-normalise]
+//   node tools/build.mjs "<folder with your mp3s>" [--len 30] [--no-normalise] [--only-new]
 //
 // File names control everything:
 //   "00 Dean.mp3"          -> player "Dean", clip starts at 0:00
 //   "Dean @1:05.mp3"       -> clip starts at 1:05
 //   "3 Mark @45.mp3"       -> batter order hint 3, clip starts at 45 seconds
 // A leading number (not 0) sets the default batting order; the rest are A-Z.
+// --only-new: leave clips that already exist untouched and only build the new songs.
+// Names starting with "EXTRA" are spares: they start on the bench instead of in the batting order.
 // Needs ffmpeg + ffprobe installed (macOS: brew install ffmpeg).
 
 import { readdirSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
@@ -23,6 +25,9 @@ const li = args.indexOf('--len');
 if (li >= 0) { len = Number(args[li + 1]); args.splice(li, 2); }
 const ni = args.indexOf('--no-normalise');
 if (ni >= 0) args.splice(ni, 1);
+const oi = args.indexOf('--only-new');
+const ONLY_NEW = oi >= 0;
+if (oi >= 0) args.splice(oi, 1);
 const src = args[0];
 if (!src || !Number.isFinite(len) || len < 5) {
   console.error('Usage: node tools/build.mjs "<folder with mp3s>" [--len 30]');
@@ -62,6 +67,10 @@ items.sort((a, b) => {
 
 const players = [];
 const keep = new Set();
+const prev = new Map();
+if (ONLY_NEW && existsSync(join(root, 'clips.json'))) {
+  try { for (const p of JSON.parse(readFileSync(join(root, 'clips.json'), 'utf8')).players) prev.set(p.id, p); } catch { /* rebuild all */ }
+}
 for (const it of items) {
   const input = join(src, it.file);
   const probe = run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:format_tags=title', '-of', 'json', input]);
@@ -76,6 +85,13 @@ for (const it of items) {
   const clipLen = Math.min(len, avail);
   const id = slug(it.name);
   const out = join(outDir, id + '.mp3');
+  const extra = /^extra\b/i.test(it.name);
+  if (ONLY_NEW && prev.has(id) && existsSync(out)) {
+    keep.add(id + '.mp3');
+    players.push({ ...prev.get(id), ...(extra ? { extra: true } : {}) });
+    console.log(`· ${it.name}  (kept)`);
+    continue;
+  }
   let gain = 0;
   if (NORMALISE) {
     const m = run('ffmpeg', ['-hide_banner', '-ss', String(it.start), '-t', String(clipLen), '-i', input, '-vn', '-af', 'ebur128', '-f', 'null', '-']);
@@ -94,7 +110,7 @@ for (const it of items) {
   if (r.status !== 0) { console.error('ffmpeg failed for', it.file, r.stderr); continue; }
   const hash = createHash('md5').update(readFileSync(out)).digest('hex').slice(0, 8);
   keep.add(id + '.mp3');
-  players.push({ id, name: it.name, title, file: `clips/${id}.mp3?v=${hash}`, start: it.start, duration: Math.round(clipLen) });
+  players.push({ id, name: it.name, title, file: `clips/${id}.mp3?v=${hash}`, start: it.start, duration: Math.round(clipLen), ...(extra ? { extra: true } : {}) });
   console.log(`✓ ${it.name}  (${it.start}s → ${Math.round(clipLen)}s)${gain ? `  gain ${gain > 0 ? '+' : ''}${gain.toFixed(1)} dB` : ''}`);
 }
 

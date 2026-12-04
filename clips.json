@@ -1,6 +1,14 @@
 {
-  "generated": "2026-12-03T01:27:31.119Z",
+  "generated": "2026-12-04T03:24:26.143Z",
   "players": [
+    {
+      "id": "ali-mazloum",
+      "name": "Ali Mazloum",
+      "title": "",
+      "file": "clips/ali-mazloum.mp3?v=4bfbb685",
+      "start": 0,
+      "duration": 30
+    },
     {
       "id": "andrew-hart",
       "name": "Andrew Hart",
@@ -18,10 +26,34 @@
       "duration": 30
     },
     {
+      "id": "ash-caporetto",
+      "name": "Ash Caporetto",
+      "title": "",
+      "file": "clips/ash-caporetto.mp3?v=167166ed",
+      "start": 0,
+      "duration": 30
+    },
+    {
       "id": "brendan-duong",
       "name": "Brendan Duong",
       "title": "",
       "file": "clips/brendan-duong.mp3?v=05586c9a",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "cade-denman",
+      "name": "Cade Denman",
+      "title": "",
+      "file": "clips/cade-denman.mp3?v=e6a5ee99",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "caleb-szeremeta",
+      "name": "Caleb Szeremeta",
+      "title": "",
+      "file": "clips/caleb-szeremeta.mp3?v=3a2ef9f6",
       "start": 0,
       "duration": 30
     },
@@ -32,6 +64,42 @@
       "file": "clips/dean-smart.mp3?v=850bb419",
       "start": 0,
       "duration": 30
+    },
+    {
+      "id": "extra-blind",
+      "name": "EXTRA - BLIND",
+      "title": "",
+      "file": "clips/extra-blind.mp3?v=756b77e8",
+      "start": 0,
+      "duration": 30,
+      "extra": true
+    },
+    {
+      "id": "extra-bloody",
+      "name": "EXTRA - BLOODY",
+      "title": "",
+      "file": "clips/extra-bloody.mp3?v=e2060f6f",
+      "start": 0,
+      "duration": 30,
+      "extra": true
+    },
+    {
+      "id": "extra-rage",
+      "name": "EXTRA - RAGE",
+      "title": "",
+      "file": "clips/extra-rage.mp3?v=c47fcb20",
+      "start": 0,
+      "duration": 30,
+      "extra": true
+    },
+    {
+      "id": "extra-victory",
+      "name": "EXTRA - VICTORY",
+      "title": "",
+      "file": "clips/extra-victory.mp3?v=87d96ef0",
+      "start": 0,
+      "duration": 30,
+      "extra": true
     },
     {
       "id": "jack-holden",
@@ -70,6 +138,14 @@
       "name": "Phil Petrides",
       "title": "",
       "file": "clips/phil-petrides.mp3?v=a72af7b0",
+      "start": 0,
+      "duration": 30
+    },
+    {
+      "id": "rohan-seth",
+      "name": "Rohan Seth",
+      "title": "",
+      "file": "clips/rohan-seth.mp3?v=5efedd28",
       "start": 0,
       "duration": 30
     },

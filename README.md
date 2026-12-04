@@ -17,7 +17,7 @@ Renaming a file changes the player's id, so a renamed player drops out of saved 
 ## Using it
 
 - **Game**: tap a pad to play. The next batter is outlined. STOP is instant, Fade out takes 1.5 seconds. Tapping another pad cuts the current song.
-- **Order**: drag the handle on the left of a player to reorder (or focus it and use the arrow keys), remove to bench, add from bench. Changes save automatically on that phone. "Save as new…" copies a lineup, "Reset to default" restores everyone in standard order.
+- **Order**: drag the handle on the left of a player to reorder (or focus it and use the arrow keys), remove to bench, add from bench, pencil icon to rename a card (display name only, saved on that device, travels in the share code). Songs named "EXTRA …" are spares and start on the bench. Changes save automatically on that phone. "Save as new…" copies a lineup, "Reset to default" restores everyone in standard order.
 - **Share code**: copy a lineup on your phone, paste it into "Import code" on the DJ's phone.
 - **Music**: one big button that opens the playlist in the Spotify app. Start it there and come back; a walk-up cuts in over it.
 
